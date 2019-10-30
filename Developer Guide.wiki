@@ -1,0 +1,35 @@
+== Environment setup ==
+
+Remember that this repository provides only source code for the server side. Client side and offline version hav their own repositories.
+Suggested folder structure is the following:
+{{{
+{PRJ_ROOT}
+    |
+    |- web [this repository]
+    |- jmvc [client side](bitbucket.org/hzgwpn/preexperimentdatacollector-jmvc)
+    |- offline [offline version]
+}}}
+
+Before start ensure that the following steps are already done:
+
+#	Download and install Apache Ant >= 1.8 (http://ant.apache.org/). Ant is used to manage web-client development lifecycle.
+#	Download and install Apache Maven >= 3.0 (http://maven.apache.org/). Maven is used to manage webapp development lifecycle.
+#	Download and install Apache TomCat >= 7.50 (http://tomcat.apache.org/).
+#	Configure TomCat’s authentication realm. For simplicity’s sake one can add test user to the {CATALINA_HOME}/confs/tomcat-users.xml with role “user”.
+#   Download and install Tango >= 8.1 (http://tango-controls.org).
+#	Download or clone project’s source code.
+#	Setup your favorite IDE accordingly. It is recommended to create a single project with three modules.
+
+Note that you may skip installation of Tango if you need only web interface.
+
+== Build and run project ==
+
+There are two parts in this application: client and server.
+Client is located in {PRJ_ROOT}/src/javascriptmvc (later refered as {JMVC_ROOT})
+Server is a normal maven java web application. So it is defined in {PRJ_ROOT}/pom.xml and has corresponding folders layout.
+
+To build client go to {JMVC_ROOT} and execute {{{ant}}} this will create jmvc_root folder in the webapp folder of the web module and there
+compressed javascript and resource files of the client. To clean the build execute {{{ant clean}}} in {JMVC_ROOT} or just delete jmvc_root
+from webapp dir.
+
+To maintain server side lifecycle use maven.

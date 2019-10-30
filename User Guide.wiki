@@ -1,0 +1,45 @@
+== Getting started ==
+
+To setup the application do the following:
+
+#	Download and unpack [[http://tomcat.apache.org|Apache TomCat]] (tested on version > 7). Unpacked Apache TomCat directory is referenced as {CATALINA_HOME} below.
+#	Configure authentication realm in {{{{CATALINA_HOME}/confs/server.xml}}}. For non production run one can just add a test user to the {{{{CATALINA_HOME}/confs/tomcat-users.xml}}} with role "user".
+#	Download and unpack [[https://bitbucket.org/Ingvord/tomography-preexperiment-data-collector/downloads/PreExperimentDataCollector.war|PreExperimentDataCollector.war]] into {{{{CATALINA_HOME}/webapps/PreExperimentDataCollector}}}
+#	Adjust {{{{CATALINA_HOME}/webapps/PreExperimentDataCollector/jmvc_root/meta/meta.yaml}}}. For more information see [[MetaData.json]].
+#	Adjust {{{{CATALINA_HOME}/webapps/PreExperimentDataCollector/WEB-INF/application.properties}}} and {{{{CATALINA_HOME}/webapps/PreExperimentDataCollector/WEB-INF/login.properties}}}. See explanation in the corresponded sections of the Wiki's Home page.
+#	Startup TomCat running startup script in {{{{CATALINA_HOME}/bin}}} (.bat or .sh depending on the platform)
+
+== Using application ==
+
+The following section describes general work flow of the application.
+
+=== Web ===
+
+After Apache TomCat is started up and the application is been deployed navigate to {{{http://<server-name>:<port>/PreExperimentDataCollector}}} After authentication (if successful) you will see a list of available data sets. You may choose one or create a new one. To create new - choose corresponding radio button and enter a name into the field next to the radio. Click "forward".
+
+The following steps are defined in MataData.json.
+
+The last step is just a submit dialog. Click "submit" to send data to the server you will be redirected to the result page and in 5 seconds to the home page.
+
+You may return to the main page using ctrl+F5 combination.
+
+=== Offline Client ===
+
+Download Offline client: [[https://bitbucket.org/Ingvord/tomography-preexperiment-data-collector/downloads/offline-client.zip|offline-client.zip]]
+
+
+TODO
+
+=== Tango ===
+
+By default Tango device has the following attributes:
+
+* CRT_BEAMTIME_ID  - read this attribute to acquire current beam time id value.
+* AVLB_USER_NAMES - read this attribute to acquire all user names for who has data sets associated with. semicolon separated values.
+* CRT_USER_NAME - read/write this attribute to get/set current user.
+* AVLB_USER_SCANS - read this attribute to acquire all data sets associated with the current user.
+* CRT_USER_SCAN - read/write this attribute to get/set current data set name.
+
+Other attributes are defined in MetaData.json. Each field in MetaData.json represents Tango device attribute. Field's id is used to name attribute in Tango.
+
+Upload field returns semicolon separated relative path values with leading ‘/’.

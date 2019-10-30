@@ -1,0 +1,87 @@
+<<toc Implementation>>
+
+= Implementation =
+
+This section describes implementation of the project.
+
+The implementation of the application is based on the modern web technologies. The overall architecture is presented in the fig.1.
+
+
+{{images/Architecture.png|Overall architecture overview. Figure 1.}}
+\\//Figure 1. Overall architecture overview. Users interact with the server through browser. In order to gain access to the application users must be authenticated. Server consults remote Authentication server to authenticate users. All data on the server is also accessible through Tango interface.//
+
+== Assumptions ==
+
+{{{{PRJ_ROOT}}}} - root folder of the project in the local file system. This folder usually contains three modules: web, jmvc and offline. Each module has its own dedicated repository with wiki dedicated to that particular module. This page describes the general idea of the application.
+
+{{{{JMVC_ROOT}}}} - javascriptMVC root folder: {{{{PRJ_ROOT}/jmvc}}}
+
+Familiarize yourself with javascriptmvc framework before reading about the web client. [[http://1-5.javascriptmvc.com|JavaScriptMVC 1.5 home page]].
+
+Good knowledge of Java and Servlets API is required for understanding web backend part.
+
+Knowledge of Tango server Java API concepts is required for understanding tango frontend part.
+
+== Web Client ==
+
+Client implementation is based on [[https://bitbucket.org/Ingvord/webengine|JavaScriptMVC]] from WebEngine project (a modified version of the JavascriptMVC 1.5.5).
+First of all this framework has very good implementation of the Model-View-Controller pattern.
+It provides very well defined guidance for developing Rich Internet Applications as well an integration with software automation build tools, i.e. [[http://ant.apache.org|ant]] is used.
+Finally it provides facilities for testing and application deployment as well as automated documenting.
+
+Complex user interface structures (such as Wizard or FileUpload) are implemented with  [[http://jqueryui.com|jquery-ui]]
+and organized into engines. Engine is a small embedded JavaScriptMVC application which can be easily integrated into the main application.
+Engines greatly increase code reusage factor. The client architecture is presented in the fig. 2.
+
+{{images/Client.png|Overall client overview. Figure 2.}}
+\\//Figure 2. The client overview. Client is a JavaScriptMVC application which is executed in browser. jQuery and jQuery-UI are used in the Client’s implementation. Models are wrappers of the JSONP requests. Large parts of the common functionality are separated into the Engines which in turn are small JavaScriptMVC applications.//
+
+JSONP (JSON with Padding) is used for communication between Client and Server. In JavaScriptMVC JSONP is implemented through dynamic adding a script tag to the page.
+ 
+== Web Backend ==
+
+Servlet technology is used to implement server side logic. 
+
+Servlets are implemented in a stateless way so they do not track user’s session. 
+
+The commons apache libraries are heavily used. 
+
+Java representation of the meta data described in a json file is dynamically generated during the initialization of application. 
+
+Server side implementation is shown in the fig. 3.
+
+{{images/Server.png|Overall architecture overview. Figure 3.}}
+\\//Figure 3. Server overview. Servlet container is a Java process where servlets (special Java classes) are being executed. Servlets are organized in different packages. Each package responsible for its own function, i.e. handle JSONP request. Data on the server is stored in the local file system and can be obtained through Tango interface.//
+
+
+Any servlet container can be used for hosting this application. But project was tested under TomCat 7.0.23 only.
+
+
+Users may be authenticated by custom realm configured to use remote authentication server.  Basic HTTP authentication is used. This is considered to be secure enough due to the fact that the application will be accessed only within local intranet of the facility where the application is deployed. 
+
+=== Java classes ===
+
+{{images/predator-new-uml0.png|Web backend classes}}
+\\//Figure 4. Web backend java classes//
+
+Main entry point to the web backend is {{{ApplicationLoader}}}. This class implements {{{ServletContextListener}}} and initializes all the main parts of the application. Namely {{{ApplicationContext}}} and {{{TangoDevice}}}.
+ {{{ApplicationContext}}} simply holds references to the utility class instances like {{{DataSetsManager}}} etc. {{{TangoDevice}}} implements java Tango server and is responsible for Tango interface of the application.
+ DataSet (not present in the figure) is an abstraction implemented using apache DynaBean framework and represents values specified in meta.yaml
+
+{{{Meta}}} class parses meta.yaml file and generates a {{{DynaClass}}} from it. This class also converts yaml to json.
+
+There are five Servlets in this application: {{{IndexServlet}}}, {{{DataServlet}}}, {{{MetaServlet}}}, {{{UploadServlet}}}, {{{DataSetUploadServlet}}}.
+
+{{{IndexServlet}}} just creates an index.html from index.vm template when user enters application.
+
+{{{DataServlet}}} and {{{MetaServlet}}} implements JsonP service (they are a backend for the corresponding jmvc models). {{{DataServlet}}} operates with user's DataSets while {{{MetaServlet}}} responses with meta.yaml converted to json.
+
+{{{UploadServlet}}} implements backend for upload file engine on the client side. {{{DataSetUploadServlet}}} uploads and stores DataSets created in the offline version of the application.
+
+The following classes does not have any application related business logic and may be considered as utility classes:
+
+{{{UserFilter}}} implements {{{Filter}}} and ensures that all requests from a single user will be processed in FIFO order.
+
+{{{BeamtimeLoginModule}}} works around kerberos credential limitation when user role is ignored.
+
+{{{Storage}}} interface and its implementation {{{SimpleSerializationStorage}}} provide local storage facility for the application. DataSets are stored as java serialized objects into the FileSystem.

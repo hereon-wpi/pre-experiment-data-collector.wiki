@@ -1,0 +1,22 @@
+= Meta.YAML =
+
+Here is the example of the Meta.YAML piece with comments.
+Every YAML configuration must have at least one form defined as following:
+
+{{{
+#!yaml
+- name: Fieldset form example #form name
+  id  : frmFieldset #must be unique
+  type: fieldset  #[fieldset,upload,multichoice]
+  help: >
+    This form demonstrates a typical fieldset form.
+    The form has string, number and text fields, all required.
+  fields:
+  - name: A string field
+    id  : fldString #must be unique this is also is used as name for tango attributes
+    type: string #[string,number,file,choice] upload form must have only one field - file; each choice field must have several fields of types string or number
+    description: A string field
+    validation : required #[none,required] if required one can specify a rule [custom[integer], custom[number]] for more details see [[http://www.position-relative.net/creation/formValidator/demos/demoValidators.html|jQuery Validation Engine]]
+    visibility : web #[web,tango] - if tango is specified this field will be visible only to tango users
+    readonly   : false #allow users to change value of this field through web interface
+}}}

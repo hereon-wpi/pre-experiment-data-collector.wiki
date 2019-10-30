@@ -1,0 +1,114 @@
+= HowTos =
+
+<<toc HowTos>>
+
+== How to configure maven to resolve Tango dependencies ==
+
+To resolve Tango dependency follow tango's [[http://www.tango-controls.org/howtos/how-to-compile-with-maven|How To]]
+
+To resolve web-engine dependency download and install it manually [[https://bitbucket.org/Ingvord/webengine/wiki/Home|Web-Engine Home]]
+
+== How to deploy application ==
+
+Steps marked with * are optional and required only if cordova's based offline client is deployed.
+
+# {{{mkdir PreExperimentDataCollector}}} [later referred as {{{{PRJ_ROOT}}}}]
+# clone this repo into {{{{PRJ_ROOT}/web}}}
+# clone [[http://bitbucket.org/hzgwpn/preexperimentdatacollector-jmvc|client side repo]] into {{{{PRJ_ROOT}/jmvc}}}
+# * clone [[http://bitbucket.org/hzgwpn/preexperimentdatacollector-offline|offline version repo]] into {{{{PRJ_ROOT}/offline}}}
+# * create symlink {{{{PRJ_ROOT}/offline/www/jmvc_root --> {PRJ_ROOT}/jmvc}}}}
+# * set up cordova, i.e. add platforms (see cordova's [[http://cordova.apache.org/docs/en/3.4.0/guide_platforms_index.md.html#Platform%20Guides|getting started]] for details)
+# adjust {{{{PRJ_ROOT}/jmvc/meta/meta.yaml}}}. See [[http://bitbucket.org/hzgwpn/preexperimentdatacollector/wiki/MetaData.json.wiki|Meta Yaml]] for details.
+# build client: goto {PRJ_ROOT}/jmvc and execute {{{ant}}}
+# build web: goto {PRJ_ROOT}/web and execute {{{mvn package}}}
+# * build offline: goto {PRJ_ROOT}/offline and execute {{{cordova build}}}
+# set up Tango environment, i.e. define a new Tango server
+# deploy resulting war ({PRJ_ROOT}/web/target/PreExperimentDataCollector.war) file to the TomCat. HINT: war file can be renamed to reflect current beamtime cycle
+# Enjoy!
+
+== How to set up Tango device server ==
+# start jive
+# Tools -> Server Wizard
+# enter server name ({{{JsonDS}}}) and server instance name (custom value, should match {{{tango.server.name}}} in {{{application.properties}}}). See fig. 1.
+# click next
+# start TomCat
+# click next (wizard will fail to recognize server's class, we will add it later manually)
+# exit from wizard (click Cancel, confirm)
+# in server tree expand newly registered server
+# right click on the server instance -> add class
+# in Class enter {{{JsonDS}}}
+# in Device enter {{{{instance_name}/{domain_name}/{device_name}}}}, e.g. {{{test/json/0}}}
+# click "Register server". See fig. 2.
+# restart TomCat
+# refresh jive, no error messages should occure. See fig. 3.
+\\\\\\
+
+
+
+{{images/server_wizard_1.png|Set up Tango device server. Figure 1.}}
+\\Figure 1. Set up Tango device server. 
+
+{{images/server_wizard_2.png|Set up Tango device server. Figure 2.}}
+\\Figure 2. Set up Tango device server. 
+
+{{images/server_wizard_3.png|Set up Tango device server. Figure 3.}}
+\\Figure 3. Set up Tango device server. 
+
+== How to configure Tomcat authentication ==
+
+1) add JAAS realm to server.xml
+
+{{{
+#!xml
+<Realm className="org.apache.catalina.realm.JAASRealm"
+                 appName="KommunikationnenPlatform"
+                 userClassNames="javax.security.auth.kerberos.KerberosPrincipal"
+                 roleClassNames="org.apache.catalina.realm.GenericPrincipal"
+                 useContextClassLoader="true"
+                 debug="99"/>
+}}}
+
+2) create {TOMCAT_HOME}/conf/jaas.conf
+
+{{{
+Tomcat {
+  wpn.hdri.auth.BeamtimeLoginModule required debug=true;
+};
+}}}
+
+3) start TomCat with the following variables or adjust login.properties file:
+
+{{{-Djava.security.krb5.realm=WIN.DESY.DE -Djava.security.krb5.kdc=ADC11.WIN.DESY.DE -Djava.security.auth.login.config={TOMCAT_HOME}/conf/jaas.conf}}}
+
+4) add security constraint to the web.xml:
+
+{{{
+#!xml
+ <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>eXperiment InformaTion</web-resource-name>
+            <url-pattern>/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>user</role-name>
+        </auth-constraint>
+    </security-constraint>
+ ...
+<security-role>
+        <description>The owner of the login/password pair.</description>
+        <role-name>user</role-name>
+    </security-role>
+}}}
+
+4) attach catalina.jar to the project in pom.xml:
+
+{{{
+#!xml
+<!-- this dependency is needed only in cases when BeamtimeLoginModule is used in TomCat for users authentication -->
+        <dependency>
+            <groupId>org.apache.tomcat</groupId>
+            <artifactId>tomcat-catalina</artifactId>
+            <version>7.0.26</version>
+            <scope>provided</scope>
+        </dependency>
+}}}
